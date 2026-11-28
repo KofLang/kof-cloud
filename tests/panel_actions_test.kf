@@ -921,3 +921,20 @@ test "painel: clique sem efeito avisa em vez de dizer 'feito'", "panel-noop" {
     need(html.indexOf("ja esta SUSPENDED - nada a fazer") >= 0, "falhou")
     need(html.indexOf("ja esta REVOKED (permanente)") >= 0, "falhou")
 }
+
+test "painel: URL de webhook invalida e recusada ao lado do campo", "panel-hookurl" {
+    // O JS do painel so mandava a URL para a API e o erro chegava como
+    // "HTTP 400" cru; a regra e a MESMA do servidor (webhookUrlError), agora
+    // consultada antes da rede. O veredito canonico vive em
+    // panelHookUrlVerdict (o painel roda no navegador).
+    need(panelHookUrlVerdict("https://hooks.example.com/x") == "", "https valido")
+    need(panelHookUrlVerdict("http://127.0.0.1:9000/x") == "", "http em loopback")
+    need(panelHookUrlVerdict("http://hooks.example.com/x").indexOf("https") >= 0, "http publico recusado com o que fazer")
+    need(panelHookUrlVerdict("ftp://hooks.example.com/x") != "", "esquema estranho recusado")
+    need(panelHookUrlVerdict("https://user:pass@hooks.example.com/x") != "", "credencial na URL recusada")
+    need(panelHookUrlVerdict("") != "", "vazio recusado")
+    // Trava de fonte: o JS consulta o guard antes da API e a mensagem cita o campo.
+    var html = panelHtml()
+    need(html.indexOf("var urlErr = panelHookUrlVerdict(corpo.url);") >= 0, "guard no JS")
+    need(html.indexOf("webhook: ' + urlErr") >= 0, "erro ao lado do campo")
+}

@@ -1,5 +1,7 @@
 package kofcloud.control
 
+import kofcloud.model.Webhook
+
 // Painel somente-leitura (Fase 12, slice 1).
 //
 // Uma pagina estatica servida pelo proprio control plane em `/panel`. Ela NAO
@@ -496,6 +498,11 @@ function webhookAcao(acao){
     corpo.url = document.getElementById('wburl').value.trim();
     corpo.secret = document.getElementById('wbsecret').value;
     if(!corpo.url || !corpo.secret){ erro('webhook: informe a URL e o segredo (16+ caracteres)'); return; }
+    // Mesma regra do servidor (`webhookUrlError`), recusada aqui para o erro
+    // aparecer ao lado do campo: https, ou http so em loopback, nunca com
+    // credencial na URL.
+    var urlErr = panelHookUrlVerdict(corpo.url);
+    if(urlErr){ erro('webhook: ' + urlErr); return; }
     if(corpo.secret.length < 16){ erro('webhook: segredo curto demais (minimo 16 caracteres)'); return; }
   }
   api('/v1/webhook','POST',corpo).then(function(j){
@@ -646,4 +653,12 @@ String panelNoopNotice(String action, String currentStatus) {
         }
     }
     return ""
+}
+
+// Recusa local da URL do webhook no painel: o erro aparece ao lado do campo
+// em vez de virar 400 KCF129 da API. O painel roda no navegador, entao o
+// teste so pode olhar o texto injetado — este helper da o veredito CANONICO
+// (mesma `webhookUrlError` do servidor) para a trava `panel-hookurl`.
+String panelHookUrlVerdict(String url) {
+    return webhookUrlError(url)
 }
