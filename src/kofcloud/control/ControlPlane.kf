@@ -1323,7 +1323,11 @@ HttpResult handleRegisterDomain(Registry registry, String? authHeader, String bo
     var body = decodeBody(bodyText)
     var hostname = mapField(body, "hostname")
     var serviceName = mapField(body, "service")
-    if (hostname.length == 0) {
+    // Forma do hostname ANTES do dono e do servico: um dominio malformado
+    // (`api.example_com`, `kofcloud.io`, IP) respondia 404 ("servico nao
+    // encontrado"), que aponta o problema errado. Nada e revelado: a recusa
+    // e a mesma 400 qualquer que seja a conta.
+    if (validCustomHostname(hostname.trim().toLowerCase()) == false) {
         return HttpResult(400, errorJson(errInvalidCustomHostname()))
     }
     // Nome ambiguo (estado legado: mesmo nome em 2 devices) NAO pode escolher

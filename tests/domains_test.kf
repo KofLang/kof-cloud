@@ -447,6 +447,16 @@ test "dominio: control plane registra, lista, verifica e remove", "domains-api" 
     need(statusOf(apex) == 400, "falhou")
     need(domainCodeIs(domainErrOf(apex), "KCF120"), "falhou")
 
+    // Forma ANTES do servico: com um servico inexistente, o hostname
+    // malformado respondia 404 KCF122 ("servico"), escondendo o defeito
+    // real. A recusa e a mesma 400 KCF120, sem revelar se o nome existe.
+    var malformedNoService = httpPostJson(controlPort, "/v1/domains", "{\"hostname\":\"api.example_com\",\"service\":\"naosite\"}", accountToken)
+    need(statusOf(malformedNoService) == 400, "falhou")
+    need(domainCodeIs(domainErrOf(malformedNoService), "KCF120"), "falhou")
+    var literalNoService = httpPostJson(controlPort, "/v1/domains", "{\"hostname\":\"10.0.0.1\",\"service\":\"naosite\"}", accountToken)
+    need(statusOf(literalNoService) == 400, "falhou")
+    need(domainCodeIs(domainErrOf(literalNoService), "KCF120"), "falhou")
+
     var badService = httpPostJson(controlPort, "/v1/domains", "{\"hostname\":\"api.example.com\",\"service\":\"naosite\"}", accountToken)
     need(statusOf(badService) == 404, "falhou")
     need(domainCodeIs(domainErrOf(badService), "KCF122"), "falhou")

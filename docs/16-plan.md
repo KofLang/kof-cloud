@@ -152,6 +152,14 @@ hostname? expira em 30 dias?) — ver Fase 9 slice 3.
 Prova: `tests/domains_test.kf` (18 testes: validação, registro/idempotência,
 verificação sem rede, rota/poda, API com service preenchido, Edge via túnel real, Hint + serializadores, certificado × hostname puro e com openssl real, webhook DNS no fio e dry-run).
 
+**Fatia: forma do domínio antes do serviço.** `POST /v1/domains` procurava
+o serviço antes de julgar o hostname: com serviço inexistente, `api.example_com`
+ou um IP literal respondiam `404 KCF122` ("serviço não encontrado"), apontando
+o problema errado. A forma é julgada primeiro (`validCustomHostname`) e a
+recusa é `400 KCF120` qualquer que seja a conta — não revela se o nome existe.
+Trava: `domains-api` (malformado e IP com serviço `naosite` → 400 KCF120;
+válido com serviço inexistente segue 404 KCF122).
+
 **Fatia: DNS fora do Edge recusa (KCF164).** A verificação aprovava quando
 ALGUM endereço era o Edge: o hostname com CNAME para o Edge que também
 responde num IPv4 de terceiro (registro antigo, CDN/provedor no meio)
