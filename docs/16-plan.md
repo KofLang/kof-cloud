@@ -1307,9 +1307,16 @@ Desenho fatiado:
   é um só; o watch parseia o texto que já leu). `--watch` não combina com
   `--check`/`--plan` (o watch aplica; os outros só olham). Auto-update
   assinado segue pendente (Ed25519 utilizável continua preso no stdlib, L17).
-  Prova: `tests/deploy_watch_test.kf` (4: decisão pura, recuo do passo,
-  travas do help, e2e com tunel real — publica, re-aplica idempotente,
-  publica o novo SEM remover o velho).
+  Prova: `tests/deploy_watch_test.kf` (5: decisão pura, recuo do passo,
+  travas do help, aviso do ciclo + avanço do visto (puras), e2e com túnel
+  real — publica, re-aplica idempotente, publica o novo SEM remover o velho).
+  **Fatia: aviso e `seen` após o apply.** O laço marcava o texto como visto
+  antes de saber se o apply terminou: um boot do watch que morresse antes do
+  primeiro apply (sessão não carregada) deixava a correção do operador sem
+  reprocessar, e a mensagem de falha era montada inline no laço. Agora o
+  avanço é a pura `watchCycleSeen(applied, raw, seen)` (só avança após o
+  deploy) e a pura `watchCycleNotice(failures)` monta o aviso (vazio no
+  sucesso) sem ecoar config.
 
 **Regras:** enable/start sempre com consentimento explícito (como hoje);
 nunca auto-update silencioso sem assinatura válida; segredos ficam no

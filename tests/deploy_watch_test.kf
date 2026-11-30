@@ -42,6 +42,19 @@ test "watch: decisao pura — stop, vazio, igual e mudou", "deploy-watch" {
     need(d.apply, "falhou")
 }
 
+test "watch: aviso do ciclo e avanco do visto (puras)", "deploy-watch" {
+    // Sucesso: nada a avisar; o visto avanca para o texto aplicado.
+    need(watchCycleNotice(0) == "", "falhou")
+    need(watchCycleSeen(true, "novo", "velho") == "novo", "falhou")
+    // Falha em N servicos: o aviso conta e diz que o proximo ciclo re-publica.
+    var aviso = watchCycleNotice(2)
+    need(aviso.indexOf("2 falha(s)") >= 0, "falhou")
+    need(aviso.indexOf("re-publica") >= 0, "falhou")
+    // Sem apply: o visto NAO avanca (o texto continua pendente).
+    need(watchCycleSeen(false, "novo", "velho") == "velho", "falhou")
+    need(watchCycleNotice(1).indexOf("1 falha(s)") >= 0, "falhou")
+}
+
 test "watch: limits do passo com recuo seguro", "deploy-watch" {
     need(deployWatchMsFrom(0) == 2000, "falhou")
     need(deployWatchMsFrom(-1) == 2000, "falhou")

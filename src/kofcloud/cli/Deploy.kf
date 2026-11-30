@@ -1140,6 +1140,29 @@ WatchDecision watchDecision(String stopPath, String rawText, String seenText) {
     return WatchDecision(true, false)
 }
 
+// O que o proximo ciclo compara contra (pura). Mesma regra do deploy
+// explicito: `kofcloud.json` e re-aplicado ao comecar, e um erro atual nao
+// pode ser mascarado por uma edicao anterior. So depois do deploy gravamos
+// o texto aplicado; um boot que morre antes disso nao marca o manifesto
+// como "visto" (o ciclo seguinte tenta de novo).
+String watchCycleSeen(Bool applied, String rawText, String seenText) {
+    if (applied) {
+        return rawText
+    }
+    return seenText
+}
+
+// Aviso honesto do ciclo (pura): o apply comecou e falhou em algum servico.
+// `watchApplyOnce` devolve a contagem; aqui so decidimos a mensagem, sem
+// ecoar config (nem artefato, nem build) — o erro real ja saiu do
+// `watchApplyOnce` por servico.
+String watchCycleNotice(Int failures) {
+    if (failures == 0) {
+        return ""
+    }
+    return intToString(failures) + " falha(s); o ciclo seguinte re-publica o que falhou (publish e idempotente)"
+}
+
 // Um ciclo de apply do watch: parseia o texto e publica cada servico com a
 // MESMA semantica do deploy (build -> artifact -> publish idempotente).
 // Falha isolada por servico: os demais seguem; o resumo impresso conta.
@@ -1252,12 +1275,15 @@ Int cmdDeploy(List<String> args) {
                 // Primeiro apply: seen vazio com manifesto nao-vazio ja e
                 // mudanca — aplica na hora, sem esperar uma segunda edicao.
                 var failures = watchApplyOnce(session.controlUrl, session.token, identity.deviceId, raw)
-                if (failures == 0) {
+                var notice = watchCycleNotice(failures)
+                if (notice.length == 0) {
                     println("watch: manifesto aplicado")
                 } else {
-                    log.error("watch: aplicado com " + intToString(failures) + " falha(s); o ciclo seguinte re-publica o que falhou (publish e idempotente)")
+                    log.error("watch: aplicado com " + notice)
                 }
-                seen = raw
+                // Avanca a comparacao SO com apply completo: e o boot do
+                // proximo ciclo que decide o que ja foi visto.
+                seen = watchCycleSeen(true, raw, seen)
             }
         }
         println("watch: encerrado")

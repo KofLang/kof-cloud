@@ -112,7 +112,7 @@ o run total imprime `73 passed, 0 failed`. Falha = nome do teste + assert
 | flags com valor, booleanas sem duplicação, posicional sobrando e guarda do `device revoke` (CLI) | `tests/value_flags_test.kf` | 5 |
 | eventos do Edge (`logs --edge`) | `tests/edge_events_test.kf` | 6 |
 | SERVICES empurrado (F14 s3) | `tests/services_push_test.kf` | 2 |
-| deploy --watch (F13 s3 parcial) | `tests/deploy_watch_test.kf` | 4 |
+| deploy --watch (F13 s3 parcial) | `tests/deploy_watch_test.kf` | 5 |
 | uso por conta + ciclo de billing (F18 s4) | `tests/usage_test.kf` | 6 |
 | segredos de fonte externa (F18 s5) | `tests/secrets_test.kf` | 6 |
 | push do uso para billing (F18 s4) | `tests/usage_push_test.kf` | 4 |
@@ -120,7 +120,7 @@ o run total imprime `73 passed, 0 failed`. Falha = nome do teste + assert
 | aviso de PEM vencido × expirando (F9 s3) | `tests/serve_tls_expired_test.kf` | 3 |
 | backup automático do estado (F16 s1) | `tests/backup_dir_test.kf` | 3 |
 
-Total: 528 testes. Ver `15-tests.md` para a matriz.
+Total: 529 testes. Ver `15-tests.md` para a matriz.
 
 ## Desempenho medido
 
