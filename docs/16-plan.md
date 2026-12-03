@@ -660,8 +660,11 @@ caído. `devicePresenceNote` (pura) acrescenta a nota na **linha de texto e
 no `--json`** (`note`): "(revogado: nao reconecta — registre de novo para
 voltar)" e "(nome reservado: a maquina ainda nao fez `login --device`)";
 o marcador vive em `deviceMuted()` (modelo) e o painel lê
-`panelPendingDeviceKey()` — um rename obriga os dois. Prova:
-`tests/service_device_test.kf` (`device-note`).
+`panelPendingDeviceKey()` — um rename obriga os dois. ACTIVE + `tunel:
+OFFLINE` (o estado normal de quem registrou no login e ainda não rodou
+`connect`) ganha "(sem tunel: rode `kof cloud connect` nesta maquina)" —
+só com presença "OFFLINE" exata; "desconhecido (...)" já diz por que não
+há presença. Prova: `tests/service_device_test.kf` (`device-note`).
 
 **Credencial trocada recusada localmente ✅.** O `kfs_` (credencial de
 serviço) colado no lugar da senha, no token da sessão local ou em

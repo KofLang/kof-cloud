@@ -216,6 +216,11 @@ test "device list: contradicao explicada (REVOKED com sessao, nome reservado)", 
     need(devicePresenceNote("ACTIVE", "ONLINE") == "", "ACTIVE sem nota")
     need(devicePresenceNote("OFFLINE", "OFFLINE") == "", "OFFLINE sem nota")
     need(devicePresenceNote("SUSPENDED", "OFFLINE") == "", "SUSPENDED sem nota")
+    // ACTIVE sem tunel e o estado normal de quem ainda nao rodou `connect`
+    // (o login registra o device) — a nota diz o proximo passo em vez de
+    // deixar a linha parecer um defeito. Presenca desconhecida ja explica.
+    need(devicePresenceNote("ACTIVE", "OFFLINE").indexOf("connect") >= 0, "ACTIVE sem tunel diz connect")
+    need(devicePresenceNote("ACTIVE", "desconhecido (timeout)") == "", "presenca desconhecida sem nota")
     // Nome reservado pelo painel (chave `aguardando-maquina`): nao e
     // dispositivo caido, e um registro esperando a maquina.
     need(devicePresenceNote(deviceMuted(), "OFFLINE").indexOf("login --device") >= 0, "reservado diz login --device")

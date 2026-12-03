@@ -951,14 +951,20 @@ String deviceListLine(Device device, String presenceRaw, String presenceError) {
 // lado a lado sem dizer que o "tunel: ONLINE" ali e o resto de uma sessao
 // aberta antes da revogacao — o operador lia o dispositivo como vivo.
 // MUTED = registro reservado pelo painel (chave `aguardando-maquina`): nunca
-// conectou, entao "tunel: OFFLINE" nao e conta dele. Pura; "" quando nao ha
-// nada a esclarecer.
+// conectou, entao "tunel: OFFLINE" nao e conta dele. ACTIVE + OFFLINE tambem
+// lia como defeito: e o estado normal de um registro cuja maquina ainda nao
+// rodou `connect` (o mesmo login que registrou devolve esse device).
+// So "OFFLINE" exato: "desconhecido (...)" ja diz por que nao ha presenca.
+// Pura; "" quando nao ha nada a esclarecer.
 String devicePresenceNote(String status, String tunnelText) {
     if (status == deviceRevoked()) {
         return "  (revogado: nao reconecta — registre de novo para voltar)"
     }
     if (status == deviceMuted()) {
         return "  (nome reservado: a maquina ainda nao fez `login --device`)"
+    }
+    if (status == deviceActive() && tunnelText == "OFFLINE") {
+        return "  (sem tunel: rode `kof cloud connect` nesta maquina)"
     }
     return ""
 }
