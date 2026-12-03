@@ -460,7 +460,7 @@ processo aplica (config/env + recuo seguro) — `publicConns=0` vira 1024 sem
 aviso. O endpoint (sem auth, como `/v1/health`, nenhum dado de conta)
 devolve `{"limits":[{"key":"kofcloud.limits.<nome>","value":N},…]}` com 21
 tetos lidos dos MESMOS getters do código (sem lista paralela de defaults);
-trava `metrics-limits` confere as entradas contra os getters e a forma.
+trava `metrics-limits` confere as 21 entradas contra os getters e a forma.
 
 **Implementado (leitura pela CLI — `kof cloud metrics`):** o export existia
 no fio e nenhum comando o consumia — o operador precisava de `curl`. Agora

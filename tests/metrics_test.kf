@@ -333,6 +333,36 @@ test "metricas: GET /v1/limits expoe os limites efetivos do processo", "metrics-
         at = raw.indexOf("\"key\":\"kofcloud.limits.", at + 1)
     }
     need(occurrences == 21, "falhou")
+    // Todos os 21 getters andam junto com o endpoint: se alguem adicionar
+    // um teto ao endpoint e esquecer um aqui (ou trocar um getter), o teste
+    // quebra na entrada que nao casa.
+    var all = listOf<String>()
+    all.add("devices\",\"value\":" + intToString(limitDevices()))
+    all.add("services\",\"value\":" + intToString(limitServices()))
+    all.add("streams\",\"value\":" + intToString(limitStreams()))
+    all.add("queueDepth\",\"value\":" + intToString(limitQueueDepth()))
+    all.add("frameBytes\",\"value\":" + intToString(limitFrameBytes()))
+    all.add("tunnelIdleMs\",\"value\":" + intToString(limitTunnelIdleMs()))
+    all.add("streamIdleMs\",\"value\":" + intToString(limitStreamIdleMs()))
+    all.add("heartbeatMs\",\"value\":" + intToString(limitHeartbeatMs()))
+    all.add("httpRequests\",\"value\":" + intToString(limitHttpRequests()))
+    all.add("httpWindowMs\",\"value\":" + intToString(limitHttpWindowMs()))
+    all.add("publicConns\",\"value\":" + intToString(limitPublicConns()))
+    all.add("serviceConns\",\"value\":" + intToString(limitServiceConns()))
+    all.add("httpBodyBytes\",\"value\":" + intToString(limitHttpBodyBytes()))
+    all.add("maxBodyBytes\",\"value\":" + intToString(limitMaxBodyBytes()))
+    all.add("maxResponseBytes\",\"value\":" + intToString(limitMaxResponseBytes()))
+    all.add("wafBodyInspectBytes\",\"value\":" + intToString(limitWafBodyInspectBytes()))
+    all.add("auditEvents\",\"value\":" + intToString(limitAuditEvents()))
+    all.add("incidents\",\"value\":" + intToString(limitIncidentRing()))
+    all.add("freezeMarks\",\"value\":" + intToString(limitFreezeMarks()))
+    all.add("loginAttempts\",\"value\":" + intToString(limitLoginAttempts()))
+    all.add("loginWindowMs\",\"value\":" + intToString(limitLoginWindowMs()))
+    var j = 0
+    while (j < all.size) {
+        need(raw.indexOf(all.get(j)) >= 0, "falhou")
+        j = j + 1
+    }
     // Nenhum identificador da conta/caminho no payload (o endpoint nao le conta).
     need(raw.indexOf("mel") < 0, "falhou")
     need(raw.indexOf("/tmp/kofcloud-mlim") < 0, "falhou")
