@@ -1083,7 +1083,7 @@ endpoint novo privilegiado, mesma auth `X-KofCloud-Token`).
   campo após configurar, remover pede `confirm()`, e o carregamento é
   separado do Carregar porque `show` sem nada é `404 KCF130` por desenho
   (vira placeholder, nunca erro que impediria as listas). Prova:
-  `tests/panel_actions_test.kf` (24: o HTML expõe cada ação, o e2e
+  `tests/panel_actions_test.kf` (25: o HTML expõe cada ação, o e2e
   publica/suspende/emite/remove pelas rotas que o painel usa, o contrato do
   "Adicionar domínio", o "Criar conta"/registrar device pela mesma rota da
   CLI, o webhook com entrega real num receptor, o Diagnóstico, o banner, o
@@ -1150,6 +1150,13 @@ clicava repetido. Agora o botão lê o estado do alvo na lista que a página
 já carregou (`statusDe`) e avisa ("X ja esta SUSPENDED - nada a fazer")
 SEM chamar a rota; as puras `panelStatusOf`/`panelNoopNotice` guardam o
 veredito. Prova: `tests/panel_actions_test.kf` (`panel-noop`).
+**Fatia: coluna tunel do painel.** A tabela de devices mostrava só
+ONLINE/OFFLINE; "OFFLINE" num registro reservado pelo painel (nunca
+conectou) ou num REVOKED com sessão antiga lia como defeito. A pura
+`panelTunnelText` espelha a leitura da CLI (`devicePresenceNote`) e o JS
+`painelTunel` usa a mesma regra na coluna (25 testes no arquivo, fatia
+travada no `prova-counts`). Prova:
+`tests/panel_actions_test.kf` (`panel-tunnel`).
 
 **URL de webhook validada no campo ✅.** O painel mandava a URL do webhook
 direto para a API e um `http://` público virava "HTTP 400" cru; agora o JS
@@ -1259,7 +1266,7 @@ de cada chamada protegida).
   restaura o status, nunca as credenciais — a página diz "emita novas com
   `service rotate`"); o rodapé (`panelRoutes`) ganha as duas rotas e a
   trava bidirecional as exige. Prova: `panel-freeze` em
-  `tests/panel_actions_test.kf` (24: freeze 200 com incidente, inventário
+  `tests/panel_actions_test.kf` (25: freeze 200 com incidente, inventário
   de kfs_ fica `[]`, serviço SUSPENDED fora da rota, unfreeze restaura com
   `restored:"1"`, segundo unfreeze 409 KCF141, incidente listado na
   `/v1/incidents`).

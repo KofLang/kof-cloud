@@ -286,11 +286,18 @@ function limparAba(){
 // ser corrigido nas DUAS copias, e o select era reconstruido duas vezes
 // pelo mesmo motivo). Quem atualiza STATE, o select e o banner segue
 // sendo cada chamada; so o HTML das tabelas tem fonte unica.
+function painelTunel(status, vivo){
+  if(status === 'REVOKED') return {texto: 'revogado (nao reconecta)', classe: 'off'};
+  if(status === 'aguardando-maquina') return {texto: 'aguardando-maquina', classe: 'pend'};
+  if(vivo) return {texto: 'ONLINE', classe: 'on'};
+  return {texto: 'OFFLINE', classe: 'off'};
+}
 function renderListas(devs, online, svcs, doms){
   document.getElementById('devs').innerHTML = tabela(['nome','id','status','tunel'], devs.map(function(d){
     var vivo = online.indexOf(d.id || d.deviceId) >= 0;
+    var rota = painelTunel(d.status, vivo);
     return [esc(d.name), esc(d.id || d.deviceId), esc(d.status),
-            vivo ? '<span class=\"on\">ONLINE</span>' : '<span class=\"off\">OFFLINE</span>'];
+            '<span class=\"' + rota.classe + '\">' + esc(rota.texto) + '</span>'];
   }));
   document.getElementById('svcs').innerHTML = tabela(['nome','hostname','exposicao','status'], svcs.map(function(s){
     var st = s.status === 'ONLINE' ? '<span class=\"on\">' : (s.status === 'OFFLINE' ? '<span class=\"off\">' : '<span class=\"pend\">');
@@ -611,6 +618,24 @@ String panelTargetRefusal(String label, String acao) {
 // (`deviceMuted`), entao um rename no modelo obriga o painel a acompanhar.
 String panelPendingDeviceKey() {
     return deviceMuted()
+}
+
+// Texto da coluna `tunel` do DEVICE no painel (pura, espelhada no JS):
+// mesma leitura da CLI (`devicePresenceNote`) — um registro reservado pelo
+// painel (`aguardando-maquina`) nunca conectou, entao "OFFLINE" nao e conta
+// dele; um REVOKED com sessao antiga nao reconecta. O painel mostrava so
+// ONLINE/OFFLINE e o operador lia os dois como defeito.
+String panelTunnelText(String status, Bool online) {
+    if (status == deviceRevoked()) {
+        return "revogado (nao reconecta)"
+    }
+    if (status == deviceMuted()) {
+        return "aguardando-maquina"
+    }
+    if (online) {
+        return "ONLINE"
+    }
+    return "OFFLINE"
 }
 
 // Espelho puro do `statusDe` do JS: estado do alvo pelo id nas listas que a

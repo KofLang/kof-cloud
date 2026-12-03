@@ -1,5 +1,6 @@
 import kofcloud.control.ControlPlane
 import kofcloud.control.Panel
+import kofcloud.model.Device
 import kofcloud.control.Registry
 import kofcloud.store.Store
 import testkit.Support
@@ -920,6 +921,25 @@ test "painel: clique sem efeito avisa em vez de dizer 'feito'", "panel-noop" {
     // E o aviso nao mente: so as acoes com estado alvo tem a guarda.
     need(html.indexOf("ja esta SUSPENDED - nada a fazer") >= 0, "falhou")
     need(html.indexOf("ja esta REVOKED (permanente)") >= 0, "falhou")
+}
+
+test "painel: coluna tunel do device explica revogado/reservado (pura + fonte)", "panel-tunnel" {
+    // Espelho da mesma leitura da CLI (`devicePresenceNote`): o painel
+    // mostrava so ONLINE/OFFLINE e "OFFLINE" num registro reservado pelo
+    // painel (nunca conectou) ou num REVOKED com sessao antiga lia como
+    // defeito do operador.
+    need(panelTunnelText("ACTIVE", true) == "ONLINE", "falhou")
+    need(panelTunnelText("ACTIVE", false) == "OFFLINE", "falhou")
+    need(panelTunnelText("REVOKED", true).indexOf("nao reconecta") >= 0, "falhou")
+    need(panelTunnelText("REVOKED", false).indexOf("nao reconecta") >= 0, "falhou")
+    need(panelTunnelText(panelPendingDeviceKey(), false) == "aguardando-maquina", "falhou")
+    // Marca do registro reservado e a do modelo (um rename obriga os dois).
+    need(panelPendingDeviceKey() == deviceMuted(), "falhou")
+    // Trava de fonte: o JS usa a mesma funcao (espelho) na coluna tunel.
+    var html = panelHtml()
+    need(html.indexOf("function painelTunel(") >= 0, "falhou")
+    need(html.indexOf("painelTunel(d.status, vivo)") >= 0, "falhou")
+    need(html.indexOf("vivo ? '<span class=\"on\">ONLINE</span>'") < 0, "falhou")
 }
 
 test "painel: URL de webhook invalida e recusada ao lado do campo", "panel-hookurl" {
