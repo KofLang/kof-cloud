@@ -303,6 +303,52 @@ HttpResult handleMetrics() {
     return HttpResult(200, observability.metrics())
 }
 
+// Limites efetivos DESTE processo (F14 observabilidade). `kofcloud.limits.*`
+// aparece nas docs com default e chave; o operador nao tinha como conferir o
+// valor que realmente vale (config do ambiente + recuo seguro) — divergir
+// sem sintoma e o modo de falha (ex.: publicConns=0 vira 1024 e ninguem ve).
+// Sem autenticacao, como `/v1/health`/`/v1/metrics`: sao tetos do processo,
+// nao dado de conta/servico/cliente. Numeros como JSON numerico; a chave
+// `kofcloud.limits.*` acompanha cada valor para copiar direto no config.
+String limitsJson() {
+    var keys = listOf<String>()
+    var values = listOf<Int>()
+    keys.add("devices"); values.add(limitDevices())
+    keys.add("services"); values.add(limitServices())
+    keys.add("streams"); values.add(limitStreams())
+    keys.add("queueDepth"); values.add(limitQueueDepth())
+    keys.add("frameBytes"); values.add(limitFrameBytes())
+    keys.add("tunnelIdleMs"); values.add(limitTunnelIdleMs())
+    keys.add("streamIdleMs"); values.add(limitStreamIdleMs())
+    keys.add("heartbeatMs"); values.add(limitHeartbeatMs())
+    keys.add("httpRequests"); values.add(limitHttpRequests())
+    keys.add("httpWindowMs"); values.add(limitHttpWindowMs())
+    keys.add("publicConns"); values.add(limitPublicConns())
+    keys.add("serviceConns"); values.add(limitServiceConns())
+    keys.add("httpBodyBytes"); values.add(limitHttpBodyBytes())
+    keys.add("maxBodyBytes"); values.add(limitMaxBodyBytes())
+    keys.add("maxResponseBytes"); values.add(limitMaxResponseBytes())
+    keys.add("wafBodyInspectBytes"); values.add(limitWafBodyInspectBytes())
+    keys.add("auditEvents"); values.add(limitAuditEvents())
+    keys.add("incidents"); values.add(limitIncidentRing())
+    keys.add("freezeMarks"); values.add(limitFreezeMarks())
+    keys.add("loginAttempts"); values.add(limitLoginAttempts())
+    keys.add("loginWindowMs"); values.add(limitLoginWindowMs())
+    var parts = listOf<String>()
+    var i = 0
+    while (i < keys.size) {
+        var key = keys.get(i)
+        var entry = "{\"key\":\"kofcloud.limits." + key + "\",\"value\":" + intToString(values.get(i)) + "}"
+        parts.add(entry)
+        i = i + 1
+    }
+    return "{\"limits\":[" + joinStrings(parts, ",") + "]}"
+}
+
+HttpResult handleLimits() {
+    return HttpResult(200, limitsJson())
+}
+
 HttpResult handleRegisterDevice(Registry registry, String? authHeader, String bodyText) {
     var account = registry.accountByToken(bearerToken(authHeader))
     if (account == null) {
@@ -1486,6 +1532,10 @@ class ControlPlane {
         }
         app.get("/v1/metrics") {
             var result = handleMetrics()
+            return result.body
+        }
+        app.get("/v1/limits") {
+            var result = handleLimits()
             return result.body
         }
         app.post("/v1/accounts") {

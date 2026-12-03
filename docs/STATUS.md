@@ -56,7 +56,7 @@ o run total imprime `73 passed, 0 failed`. Falha = nome do teste + assert
 | service token | `tests/service_token_test.kf` | 15 |
 | erros R6 + credencial trocada (kfs_ como token/chave) | `tests/errors_test.kf` | 13 |
 | dominios (+ certificado x hostname) | `tests/domains_test.kf` | 18 |
-| metricas | `tests/metrics_test.kf` | 13 |
+| metricas | `tests/metrics_test.kf` | 14 |
 | rate limit | `tests/ratelimit_test.kf` | 2 |
 | agent metrics | `tests/agent_metrics_test.kf` | 3 |
 | abuso | `tests/abuse_test.kf` | 5 |
@@ -120,7 +120,7 @@ o run total imprime `73 passed, 0 failed`. Falha = nome do teste + assert
 | aviso de PEM vencido × expirando (F9 s3) | `tests/serve_tls_expired_test.kf` | 3 |
 | backup automático do estado (F16 s1) | `tests/backup_dir_test.kf` | 3 |
 
-Total: 529 testes. Ver `15-tests.md` para a matriz.
+Total: 530 testes. Ver `15-tests.md` para a matriz.
 
 ## Desempenho medido
 

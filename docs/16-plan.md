@@ -452,8 +452,15 @@ nenhum hostname, corpo, credencial ou chave chega às métricas.
 **Estado (slice 2): ✅ implementado.** `control/Metrics.kf` conta lifecycle
 no Registry (contas, logins, devices, serviços, tokens, domínios) e
 `GET /v1/metrics` serve o export Prometheus sem auth (igual ao `/v1/health`).
-Prova: `tests/metrics_test.kf` (13 testes: formato, recusa por motivo,
+Prova: `tests/metrics_test.kf` (14 testes: formato, recusa por motivo,
 Edge fim a fim, privacidade, endpoint + contadores via HTTP e via registry).
+**Fatia: limites efetivos legíveis (`GET /v1/limits`).** As docs listam
+`kofcloud.limits.*` com default, mas o operador não conferia o valor que o
+processo aplica (config/env + recuo seguro) — `publicConns=0` vira 1024 sem
+aviso. O endpoint (sem auth, como `/v1/health`, nenhum dado de conta)
+devolve `{"limits":[{"key":"kofcloud.limits.<nome>","value":N},…]}` com 21
+tetos lidos dos MESMOS getters do código (sem lista paralela de defaults);
+trava `metrics-limits` confere as entradas contra os getters e a forma.
 
 **Implementado (leitura pela CLI — `kof cloud metrics`):** o export existia
 no fio e nenhum comando o consumia — o operador precisava de `curl`. Agora

@@ -299,6 +299,45 @@ test "metricas: GET /metrics expos sem auth e contadores do control plane", "met
     need(after.indexOf("api.example.com") < 0, "falhou")
 }
 
+test "metricas: GET /v1/limits expoe os limites efetivos do processo", "metrics-limits" {
+    var controlPort = 19546
+    var registry = Registry("/tmp/kofcloud-mlim-" + crypto.randomHex(4) + ".json")
+    var control = ControlPlane(registry, controlPort, "127.0.0.1", 0)
+    var server = spawn { control.start() }
+    need(waitForPort(controlPort, 60), "falhou")
+
+    // Sem autenticacao, igual ao /v1/health e /v1/metrics: tetos do
+    // processo, nunca dado de conta. O valor publicado e o MESMO getter que
+    // o codigo aplica (sem lista paralela de defaults).
+    var response = httpGetRaw(controlPort, "/v1/limits", "127.0.0.1")
+    need(statusOf(response) == 200, "falhou")
+    var raw = bodyOf(response)
+    // Uma entrada por cada getter, com o valor que o codigo aplica.
+    var expected = listOf<String>()
+    expected.add("\"key\":\"kofcloud.limits.devices\",\"value\":" + intToString(limitDevices()))
+    expected.add("\"key\":\"kofcloud.limits.publicConns\",\"value\":" + intToString(limitPublicConns()))
+    expected.add("\"key\":\"kofcloud.limits.queueDepth\",\"value\":" + intToString(limitQueueDepth()))
+    expected.add("\"key\":\"kofcloud.limits.httpBodyBytes\",\"value\":" + intToString(limitHttpBodyBytes()))
+    var i = 0
+    while (i < expected.size) {
+        need(raw.indexOf(expected.get(i)) >= 0, "falhou")
+        i = i + 1
+    }
+    // Forma exata de cada entrada: um objeto por limite (21 entradas).
+    need(raw.startsWith("{\"limits\":[{\"key\":\"kofcloud.limits."), "falhou")
+    need(raw.lastIndexOf("}]}") == raw.length - 3, "falhou")
+    var occurrences = 0
+    var at = raw.indexOf("\"key\":\"kofcloud.limits.")
+    while (at >= 0) {
+        occurrences = occurrences + 1
+        at = raw.indexOf("\"key\":\"kofcloud.limits.", at + 1)
+    }
+    need(occurrences == 21, "falhou")
+    // Nenhum identificador da conta/caminho no payload (o endpoint nao le conta).
+    need(raw.indexOf("mel") < 0, "falhou")
+    need(raw.indexOf("/tmp/kofcloud-mlim") < 0, "falhou")
+}
+
 test "metricas: contadores do control plane tambem valem sem HTTP", "metrics-registry" {
     var registry = Registry("/tmp/kofcloud-metreg-" + crypto.randomHex(4) + ".json")
     var mel = registry.createAccount("mel", "m@e.com", "segredo")
