@@ -470,6 +470,13 @@ test "incidentes: tunel perdido abruptamente abre incidente e deixa palavra", "i
     }
     var text = readTextOr(edgeRuntimeLogPath(), "")
     need(text.indexOf("tunel perdido: EOF do agent (") >= 0, "falhou")
+    // O device aparece SO no marco de abertura (id cadastrado, nenhuma outra
+    // palavra o cita — o incidente e a queda nunca o carregam).
+    var pieces = text.split("tunel aberto: device " + deviceId)
+    text = ""
+    for (var piece in pieces) {
+        text = text + piece
+    }
     need(text.indexOf(deviceId) < 0, "falhou")
     need(text.indexOf("kfc_") < 0, "falhou")
 

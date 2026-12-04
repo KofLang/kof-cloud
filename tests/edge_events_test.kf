@@ -230,8 +230,18 @@ test "edge-eventos: linha gigante mid-sessao fecha com palavra e sem perda", "ed
     var text = readTextOr(edgeRuntimeLogPath(), "")
     need(text.indexOf("sessao fechada: linha gigante acima do teto (LINE_OVERFLOW)") >= 0, "falhou")
     need(text.indexOf("xxxxxxxxxx") < 0, "falhou")
-    need(text.indexOf(deviceId) < 0, "falhou")
     need(text.indexOf("kfc_") < 0, "falhou")
+    // O device IDENTIFICA a abertura deste tunel (marco novo) — a regra e
+    // que ele nunca aparece junto do CONTEUDO do pedido nem de credencial:
+    // nenhuma linha do arquivo carrega o flood nem `kfc_`, e o id so surge
+    // na abertura (nunca no marco de overflow, que cita so o motivo).
+    need(text.indexOf("tunel aberto: device " + deviceId) >= 0, "falhou")
+    for (var ln in text.split("\n")) {
+        if (ln.indexOf(deviceId) >= 0) {
+            need(ln.indexOf("LINE_OVERFLOW") < 0, "falhou")
+            need(ln.indexOf("tunel aberto: device ") >= 0, "falhou")
+        }
+    }
 
     // Decisao do proprio Edge nao e perda abrupta: a sonda de tuneis
     // perdidos fica intoca (a marca da sessao nem e lida neste caminho —

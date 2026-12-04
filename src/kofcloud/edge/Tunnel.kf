@@ -126,9 +126,17 @@ void handleTunnelConnection(EdgeState state, Conn conn, String tunnelSecret) {
         sessionKey = deriveSessionKey(pair.privateKey, clientPub, sessionId, tunnelInfo())
     }
 
+    // Foto ANTES do bind: o evento de abertura nomeia SO a maquina que esta
+    // conexao tornou online (o `deviceId` que o HELLO trouxe) — sem
+    // hostname, servico ou conta, apenas o id cadastrado (contrato de
+    // privacidade do edge-runtime).
+    var wasOnline = state.registry.edgeIsOnline(deviceId)
     var session = TunnelSession(sessionId, deviceId, account.id, sessionKey)
     state.bind(deviceId, session)
     state.registry.touchDevice(deviceId)
+    if (wasOnline == false) {
+        edgeEvent("info", "tunel aberto: device " + deviceId + " (" + intToString(state.onlineCount()) + " sessao(oes) vivas)")
+    }
     edgeEvent("info", "tunel aceito (" + intToString(state.onlineCount()) + " sessao(oes) vivas)")
 
     conn.send(bytesFromString(encodeFrame(welcomeFrame(true, "", sessionId, serverPub, limitHeartbeatMs()))))

@@ -498,7 +498,8 @@ rota que o agente ainda não conhece, falha no túnel, resposta vazia e
 resposta que não é HTTP. Palavra fixa, nunca o conteúdo nem o erro do
 relay (o `e` do catch fica fora do arquivo). Mesmo contrato do agent-runtime
 (teto `kofcloud.limits.logBytes`, corta o início; falha de IO nunca derruba
-o Edge): motivo do protocolo e contagens, **nunca** hostname, device,
+o Edge): motivo do protocolo e contagens, **nunca** hostname, device (exceto
+o `device <id>` do marco de abertura, mudança deste ciclo),
 credencial ou corpo. Leitura: `kof cloud logs --edge` (mutuamente exclusivo
 com `--runtime` — mundos distintos: Agent local × Edge da plataforma).
 Prova: `tests/edge_events_test.kf` (6: linha com nível, teto que corta o
@@ -511,6 +512,14 @@ mid-sessão: sessão ACEITA que mandar linha acima do teto fecha com a
 palavra "sessao fechada: linha gigante acima do teto (LINE_OVERFLOW)" +
 métrica no balde `_line_overflow` — antes era o único desfecho de sessão
 em silêncio; decisão do Edge não alimenta a sonda de tuneis perdidos.
+**Fatia: abertura nomeada.** O marco de abertura dizia só "(N sessões
+vivas)": depois de uma recusa, `logs --edge` não respondia se alguma
+máquina entrou — e qual. Agora `tunel aberto: device <id>` sai SÓ quando a
+conexão torna o device online (foto `edgeIsOnline` antes do bind; reconexão
+concorrente não repete o marco) e o id só aparece em linhas de abertura —
+nunca junto de motivo de overflow, conteúdo ou credencial (o contrato
+"sem device" do edge-runtime vale para o resto; o id já é visível via
+`/v1/presence` e `logs` locais).
 
 **Estado (eventos legíveis do AGENT — o outro lado conta a sua verdade):
 ✅ implementado.** O inventário de palavras do Edge expôs o espelho mudo: o
