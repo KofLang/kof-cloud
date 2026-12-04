@@ -43,6 +43,10 @@ class TunnelSession {
     Int nextStreamId
     Int maxStreams
     Bool open
+    // Uma falha de SERVICES ja avisada nesta sequencia (reset quando um
+    // push bom chega). Lista de um Bool: campo `Bool` simples nao e
+    // mutavel por referencia entre handlers (o valor e copiado no uso).
+    List<Bool> servicesDropLatched
     // Ultima atividade util (ms): qualquer frame nao-PING recebido. O PING
     // de heartbeat nao conta — senao o tunel nunca seria ocioso por definicao
     // (ver handleTunnelFrame: so DATA/END/RESET/OPEN/STATUS atualizam).
@@ -90,6 +94,7 @@ class TunnelSession {
         this.servicesByName = mapOf()
         this.idleDropped = false
         this.edgeClosed = false
+        this.servicesDropLatched = listOf(false)
     }
 
     // Troca atomica da tabela (hot-reload): limpa e preenche. Streams em voo

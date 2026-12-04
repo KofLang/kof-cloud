@@ -307,7 +307,11 @@ desconhecido devolve `404`; serviço publicado mas sem túnel devolve `503`.
   afinável); o Agent aplica na mesma tabela (`applyServicesFrame`) sem
   renovar o idle — o refresher HTTP continua como fallback; publish/remoção
   roteiam em até um ciclo do pusher, sem o Agent pagar HTTP
-  (`services_push_test.kf`). Junto: o refresher dormia o gap inteiro num
+  (`services_push_test.kf`). Um push ilegível era descartado em SILÊNCIO
+  (tabela velha para sempre, sem sintoma): agora vira um aviso no log de
+  runtime ("SERVICES ignorado: lista de N bytes nao decodifica…", sem
+  ecoar o texto), uma vez por sequência — um push bom rearma
+  (`applyServicesFrameLatched` + cadeado na sessão). Junto: o refresher dormia o gap inteiro num
   `time.sleep` e segurava a JVM após a sessão morrer; agora dorme em passos
   checando `session.open`.
 

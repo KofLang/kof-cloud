@@ -47,6 +47,29 @@ test "services-push: aplicacao do frame e pura e troca a tabela", "services-push
     need(currentServiceNames(session).size == 0, "falhou")
     applyServicesFrame(session, "")
     need(currentServiceNames(session).size == 0, "falhou")
+
+    // Mas a falha NUNCA e silenciosa: o primeiro push ruim vira UM aviso
+    // (contagem, nunca o texto); a sequencia nao repete; um push bom
+    // rearma e a proxima falha avisa de novo.
+    var session2 = TunnelSession("s2", "d1", "a1", "")
+    applyServicesFrame(session2, "[" + pushSvcJson("keep", 8080) + "]")
+    var latch = listOf(false)
+    var first = applyServicesFrameLatched(session2, "[{lixo", latch)
+    need(first.size == 1, "falhou")
+    need(first.get(0).indexOf("SERVICES ignorado") >= 0, "falhou")
+    need(first.get(0).indexOf("lixo") < 0, "falhou")
+    need(first.get(0).indexOf("keep") < 0, "falhou")
+    var second = applyServicesFrameLatched(session2, "[{lixo", latch)
+    need(second.size == 0, "falhou")
+    need(currentServiceNames(session2).get(0) == "keep", "falhou")
+    // Push bom rearma; falha seguinte avisa.
+    need(applyServicesFrameLatched(session2, "[" + pushSvcJson("novo", 9090) + "]", latch).size == 0, "falhou")
+    need(applyServicesFrameLatched(session2, "nao-json", latch).size == 1, "falhou")
+    // Linha pura sem corpo e sem contagem inventada.
+    need(servicesPushDropLine(0) == "", "falhou")
+    need(servicesPushDropLine(12).indexOf("12 bytes") >= 0, "falhou")
+    // A sessao real carrega o cadeado inicial armanado.
+    need(session2.servicesDropLatched.size == 1, "falhou")
 }
 
 test "services-push: e2e — publish depois do connect roteia pelo tunel", "services-push" {

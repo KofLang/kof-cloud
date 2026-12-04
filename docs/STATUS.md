@@ -111,7 +111,7 @@ o run total imprime `73 passed, 0 failed`. Falha = nome do teste + assert
 | erro do login com cadastro implícito (F5) | `tests/login_error_test.kf` | 2 |
 | flags com valor, booleanas sem duplicação, posicional sobrando e guarda do `device revoke` (CLI) | `tests/value_flags_test.kf` | 5 |
 | eventos do Edge (`logs --edge`, abertura com device) | `tests/edge_events_test.kf` | 6 |
-| SERVICES empurrado (F14 s3) | `tests/services_push_test.kf` | 2 |
+| SERVICES empurrado (F14 s3, aviso no push ilegível) | `tests/services_push_test.kf` | 2 |
 | deploy --watch (F13 s3 parcial) | `tests/deploy_watch_test.kf` | 5 |
 | uso por conta + ciclo de billing (F18 s4) | `tests/usage_test.kf` | 6 |
 | segredos de fonte externa (F18 s5) | `tests/secrets_test.kf` | 6 |

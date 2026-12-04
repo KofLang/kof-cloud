@@ -462,7 +462,11 @@ Bool handleAgentFrame(TunnelSession session, String line) {
     // PONG e desconhecidos seguem ignorados. GOAWAY nunca chega aqui
     // (tratado no reader, que encerra sem throw).
     if (kind == "SERVICES") {
-        applyServicesFrame(session, frameField(frame, "services"))
+        // O cadeado vive na sessao (uma sequencia por tunel; reconexao
+        // rearma) e o evento vai para o log de runtime, nunca para o fio.
+        for (var notice in applyServicesFrameLatched(session, frameField(frame, "services"), session.servicesDropLatched)) {
+            agentEvent("warn", notice)
+        }
         return true
     }
     // PONG e desconhecidos: ignorados (PONG nem renovou o idle).
@@ -474,16 +478,49 @@ Bool handleAgentFrame(TunnelSession session, String line) {
 // a decisao de WHERE aplicada vive no frame handler). Lista ilegivel
 // (nunca deve acontecer — o Edge serializa com a mesma fonte) e ignorada:
 // a tabela atual segue valendo, fail-open para o proximo push.
-void applyServicesFrame(TunnelSession session, String servicesJson) {
+// Linha de UM push ilegivel (pura, sem o texto recebido: nunca ecoa a
+// lista do fio — so a contagem e o efeito). Vazia quando nao ha corpo.
+// Espelho do Edge: id de device no edge-runtime (marco de abertura), nunca
+// hostname/servico — nada da lista aqui.
+String servicesPushDropLine(Int bytes) {
+    if (bytes <= 0) {
+        return ""
+    }
+    return "SERVICES ignorado: lista de " + intToString(bytes) + " bytes nao decodifica; a tabela da sessao segue a anterior ate o proximo push (ou o refresher)"
+}
+
+// `dropLatched`: a falha vira UM evento no log de runtime enquanto a
+// sequencia dura. Antes era fail-open em silencio: um Edge/versao que
+// mandasse a lista num formato que o decode recusa (JSN006/JSN004) deixava
+// o Agent servindo a tabela VELHA para sempre, sem uma linha de sintoma.
+// Volta a armar quando um push bom chega (a sequencia acabou).
+List<String> applyServicesFrameLatched(TunnelSession session, String servicesJson, List<Bool> dropLatched) {
+    var notices = listOf<String>()
     if (servicesJson.length == 0) {
-        return
+        return notices
     }
     try {
         var services = json.decode<List<Service>>(servicesJson)
         session.setServices(services)
+        if (dropLatched.size > 0) {
+            dropLatched.set(0, false)
+        }
     } catch (String e) {
-        // mantem a tabela atual; o proximo SERVICES (ou o refresher) corrige
+        var line = servicesPushDropLine(servicesJson.length)
+        var latched = false
+        if (dropLatched.size > 0) {
+            latched = dropLatched.get(0)
+            dropLatched.set(0, true)
+        }
+        if (latched == false && line.length > 0) {
+            notices.add(line)
+        }
     }
+    return notices
+}
+
+void applyServicesFrame(TunnelSession session, String servicesJson) {
+    var ignored = applyServicesFrameLatched(session, servicesJson, listOf(false))
 }
 
 void agentWriter(Conn conn, TunnelSession session) {

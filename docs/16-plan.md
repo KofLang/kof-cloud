@@ -1526,7 +1526,8 @@ dentro de uma linha.
   viva minutos após a sessão morrer; agora dorme em passos
   (`kofcloud.limits.refreshPollMs`, default 1 s, recuo seguro) checando
   `session.open`, com o fetch no ritmo do gap. Prova:
-  `tests/services_push_test.kf` (2 testes: aplicação pura + e2e com
+  `tests/services_push_test.kf` (2 testes: aplicação pura — inclusive o
+  aviso de push ilegível, uma vez por sequência, sem ecoar o fio + e2e com
   healthMs=60000 — o refresher não roda na janela do teste, então o
   publish/remoção que roteia veio pelo push) e `limits-push` em
   `tests/limits_test.kf` (11 testes).
