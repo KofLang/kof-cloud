@@ -1378,6 +1378,13 @@ só com `--control` (com `--grep`/`--percentiles` recusa com o uso). Prova:
   exposição real medida, e2e com relay real — 5 pedidos nas faixas, p50 é um
   teto e o bloco não diz "sem amostras"). Por hostname continua deliberado
   fora (privacidade).
+**Fatia: help quebrado em linhas.** A lane do `--limits` editou o literal
+da linha do `metrics` e, junto, `usage`/`audit` passaram a sair concatenados
+na MESMA linha do help (`metrics ...)usage ...audit ...`) — a varredura
+genérica do `usage-parity` só lia o primeiro token de cada linha de comando,
+então os dois comandos passavam sem coluna própria. O help voltou a uma linha
+por comando e o `usage-parity` agora recusa `)<newline>  usage|audit|metrics [`
+dentro de uma linha.
 
   **Implementado (tamanho da resposta):** faixas em KiB
   (`responseSizeBucketLimitsKb`: 1, 4, 16, 64, 256, 1024 + excedente),

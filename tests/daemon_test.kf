@@ -161,6 +161,14 @@ test "daemon: ajuda reconciliada com os comandos reais", "usage-parity" {
             lineEnd = nl
         }
         var line = help.substring(cursor, lineEnd)
+        // Uma linha de comando por linha do help: a lane do sem auth
+        // (`usage`, `audit`) foi concatencada no MESMO literal da linha do
+        // `metrics` e o comando novo nao aparecia em coluna nenhuma — a
+        // varredura abaixo so le o primeiro token de uma linha de comando,
+        // entao `usage`/`audit` passavam sem linha propria no help.
+        need(line.indexOf(")\\n  usage [") < 0, "falhou")
+        need(line.indexOf(")\\n  audit [") < 0, "falhou")
+        need(line.indexOf(")\\n  metrics [") < 0, "falhou")
         if (line.length > 2 && line.charAt(0) as Int == 32 && line.charAt(1) as Int == 32) {
             // Primeiro token depois do indent (para em espaco, <, [ ou (
             // por codigo de char — precedente do parseEdgeHosts).
