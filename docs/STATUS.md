@@ -94,7 +94,7 @@ o run total imprime `73 passed, 0 failed`. Falha = nome do teste + assert
 | carga explícita + migrate (F16 s1) | `tests/migrate_test.kf` | 5 |
 | readiness + fail-closed + divergência no disco (F16 s3) | `tests/readiness_test.kf` | 4 |
 | falha de bind visível do serve (F16 s3) | `tests/serve_bind_test.kf` | 3 |
-| leitura de métricas pela CLI | `tests/metrics_cmd_test.kf` | 2 |
+| leitura de métricas pela CLI (+ `--limits`) | `tests/metrics_cmd_test.kf` | 2 |
 | listagens em `--json` (CI) | `tests/json_output_test.kf` | 2 |
 | teto de corpo por rota (F10 s2) | `tests/route_cap_test.kf` | 2 |
 | percentis de latência (F14 s1) | `tests/percentile_test.kf` | 3 |

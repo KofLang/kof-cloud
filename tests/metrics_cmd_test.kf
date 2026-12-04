@@ -24,6 +24,16 @@ test "metrics-cmd: filtro puro (substring na linha, vazio = tudo)", "metrics-cmd
     need(metricsLines("a\n\nb\n", "").size == 2, "falhou")
     // Help anuncia o comando.
     need(usageText().indexOf("metrics [--grep <texto>]") >= 0, "falhou")
+    need(usageText().indexOf("[--limits]") >= 0, "falhou")
+    // --limits: parser puro do corpo de /v1/limits (ordem do fio, so
+    // entradas completas; JSON quebrado nunca inventa teto).
+    var lim = limitsLines("{\"limits\":[{\"key\":\"kofcloud.limits.devices\",\"value\":5},{\"key\":\"kofcloud.limits.publicConns\",\"value\":1024}]}")
+    need(lim.size == 2, "falhou")
+    need(lim.get(0) == "kofcloud.limits.devices  5", "falhou")
+    need(lim.get(1) == "kofcloud.limits.publicConns  1024", "falhou")
+    need(limitsLines("").size == 0, "falhou")
+    need(limitsLines("nao e json").size == 0, "falhou")
+    need(limitsLines("{\"limits\":[{\"key\":\"x\"}]}").size == 0, "falhou")
 }
 
 test "metrics-cmd: e2e — imprime o export do control e filtra", "metrics-cmd-e2e" {
@@ -46,6 +56,16 @@ test "metrics-cmd: e2e — imprime o export do control e filtra", "metrics-cmd-e
     // Filtro sem casamento: exit 0 com a mensagem (nunca erro).
     var code3 = cmdMetrics(listOf("--control", "http://127.0.0.1:" + intToString(port), "--grep", "nao_existe_xyz"))
     need(code3 == 0, "falhou")
+    // --limits le o GET /v1/limits do mesmo control (exit 0; sem auth).
+    var code5 = cmdMetrics(listOf("--control", "http://127.0.0.1:" + intToString(port), "--limits"))
+    need(code5 == 0, "falhou")
+    var limitsRaw = httpGetRaw(port, "/v1/limits", "127.0.0.1")
+    var parsed = limitsLines(bodyOf(limitsRaw))
+    need(parsed.size == 21, "falhou")
+    need(parsed.get(0).startsWith("kofcloud.limits.devices  "), "falhou")
+    // Combinacao sem sentido recusada com o uso (exit 1), sem chamar o fio.
+    var code6 = cmdMetrics(listOf("--control", "http://127.0.0.1:" + intToString(port), "--limits", "--percentiles"))
+    need(code6 == 1, "falhou")
     // Control fora do ar: falha honesta (exit 1).
     var code4 = cmdMetrics(listOf("--control", "http://127.0.0.1:1"))
     need(code4 == 1, "falhou")

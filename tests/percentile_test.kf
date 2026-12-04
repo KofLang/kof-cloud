@@ -76,7 +76,7 @@ test "percentil: leitura da exposicao (faixa ausente = 0)", "percentile-unit" {
     // descobria os percentis). Linha INTEIRA: o assert de prefixo passaria
     // com o --percentiles ausente (mesma licao do flag-drift).
     var readme = readTextOr("README.md", "")
-    need(readme.indexOf("metrics [--grep <texto>] [--percentiles] [--control <url>]") >= 0, "falhou")
+    need(readme.indexOf("metrics [--grep <texto>] [--percentiles] [--limits] [--control <url>]") >= 0, "falhou")
     need(readme.indexOf("metrics [--grep <texto>] [--percentiles]") >= 0, "falhou")
     // Honestidade no doc de limitacoes: o teto de faixa e a ausencia de
     // percentil por hostname sao o que o operador NAO deve esperar.

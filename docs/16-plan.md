@@ -1370,7 +1370,10 @@ sem mudar formato público):
   histograma não guarda amostras) e `sem amostras` quando não há. A CLI lê o
   fio já baixado (`expositionCounter`/`latencyBucketCounts` puros; a stdlib
   **só exporta faixas não-zero** — medido —, então ausente = 0) e
-  `kof cloud metrics --percentiles` imprime o bloco. Prova:
+  `kof cloud metrics --percentiles` imprime o bloco. **`metrics --limits` ✅:**
+imprime o `GET /v1/limits` do mesmo control ("chave  valor", ordem do fio)
+— a pura `limitsLines` nunca inventa teto para entrada incompleta; combina
+só com `--control` (com `--grep`/`--percentiles` recusa com o uso). Prova:
   `tests/percentile_test.kf` (3: pura nas bordas/excedente/vazio, parser com
   exposição real medida, e2e com relay real — 5 pedidos nas faixas, p50 é um
   teto e o bloco não diz "sem amostras"). Por hostname continua deliberado

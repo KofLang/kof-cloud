@@ -133,7 +133,7 @@ down [--file kofcloud.json] [--prune] [--yes]  (remove os do manifesto; --prune 
 daemon install|status|uninstall   (artefato por SO — systemd/launchd/Windows — sem root, ativação manual)
 doctor [--file kofcloud.json] [--tls-cert <pem>]  (diagnostico: login, control, device, tunel, auditoria, tls, servicos)
 usage [--export]   (uso da conta: requests e bytes roteados pelo Edge; --export fecha a janela — le e zera, para billing externo)
-metrics [--grep <texto>] [--percentiles] [--control <url>]   (export Prometheus do control; --percentiles = p50/p95/p99 agregados, teto de faixa; sem auth, so agregados)
+metrics [--grep <texto>] [--percentiles] [--limits] [--control <url>]   (export Prometheus do control; --percentiles = p50/p95/p99 agregados, teto de faixa; --limits = tetos efetivos (GET /v1/limits); sem auth, so agregados)
 audit [--sbom] [--verify] [--action <acao>] [--tail <n>]   (trilha da conta; --sbom = inventario local; --action filtra, --tail corta)
 scan [--file <caminho>] [--tls-cert <pem>] [--summary]   (segredos no manifesto/ambiente, PEM expirando e .kfs commitado no repo; exit 1 com achado; --summary = so a contagem)
 webhook set <url> --secret <s> | show | remove | test

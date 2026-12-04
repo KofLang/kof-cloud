@@ -2584,9 +2584,52 @@ String latencyPercentileLines(String exposition) {
 // default (metricas nao sao dado de conta: qualquer um que alcance o
 // control as le, como no fio). Antes o operador precisava de `curl` para
 // ver o que a plataforma ja exporta.
+// Linhas do `metrics --limits` (pura): recebe o corpo do GET /v1/limits e
+// devolve "chave  valor" na ORDEM do fio (o servidor ja lista na ordem
+// canonica). Entradas malformadas nunca viram linha inventada — so o que
+// decodifica com `key` e `value` e impresso; JSON quebrado devolve lista
+// vazia (o comando nao finge um teto que nao recebeu).
+List<String> limitsLines(String jsonBody) {
+    var out = listOf<String>()
+    var body = jsonBody.trim()
+    var limit = 20000
+    if (body.length > limit) {
+        return out
+    }
+    var parts = body.split("{\"key\":\"")
+    var i = 1
+    while (i < parts.length) {
+        var piece = parts[i]
+        var quoteAt = piece.indexOf("\"")
+        if (quoteAt > 0) {
+            var key = piece.substring(0, quoteAt)
+            var valueAt = piece.indexOf("\"value\":")
+            if (valueAt >= 0) {
+                var digitsEnd = valueAt + 8
+                while (digitsEnd < piece.length && piece.charAt(digitsEnd) >= 48 && piece.charAt(digitsEnd) <= 57) {
+                    digitsEnd = digitsEnd + 1
+                }
+                var digits = piece.substring(valueAt + 8, digitsEnd)
+                if (digits.length > 0) {
+                    out.add(key + "  " + digits)
+                }
+            }
+        }
+        i = i + 1
+    }
+    return out
+}
+
 Int cmdMetrics(List<String> args) {
-    if (extraPositional(args, 0) || flagMissingValue(args, "--grep") || flagDuplicated(args, "--grep") || flagMissingValue(args, "--control") || flagDuplicated(args, "--control") || flagDuplicated(args, "--percentiles")) {
-        println("uso: kof cloud metrics [--grep <texto>] [--percentiles] [--control <url>]")
+    if (extraPositional(args, 0) || flagMissingValue(args, "--grep") || flagDuplicated(args, "--grep") || flagMissingValue(args, "--control") || flagDuplicated(args, "--control") || flagDuplicated(args, "--percentiles") || flagDuplicated(args, "--limits")) {
+        println("uso: kof cloud metrics [--grep <texto>] [--percentiles] [--limits] [--control <url>]")
+        return 1
+    }
+    // --limits e o OUTRO resumo: pedia dois comandos mentalmente (metricas
+    // do fio + GET /v1/limits cru); o valor que vale e o que o processo
+    // aplica, nao o default do doc.
+    if (hasFlag(args, "--limits") && (hasFlag(args, "--percentiles") || flagValue(args, "--grep").trim().length > 0)) {
+        println("uso: kof cloud metrics [--grep <texto>] [--percentiles] [--limits] [--control <url>]  (--limits nao combina com --grep/--percentiles)")
         return 1
     }
     var control = flagValue(args, "--control").trim()
@@ -2600,6 +2643,13 @@ Int cmdMetrics(List<String> args) {
     }
     var filter = flagValue(args, "--grep").trim()
     try {
+        if (hasFlag(args, "--limits")) {
+            var limitsRaw = requireOk(http.get(control + "/v1/limits", "Accept: application/json"))
+            for (var ll in limitsLines(limitsRaw)) {
+                println(ll)
+            }
+            return 0
+        }
         var raw = requireOk(http.get(control + "/v1/metrics", "Accept: text/plain"))
         if (hasFlag(args, "--percentiles")) {
             // Resumo agregado do histograma (p50/p95/p99). O prometheus cru
